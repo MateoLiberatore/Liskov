@@ -1,0 +1,72 @@
+[
+  {
+    "type": "title",
+    "title": "Liskov Substitution Principle (LSP)",
+    "subtitle": "A Fundamental Pillar of the SOLID Principles"
+  },
+  {
+    "type": "definition",
+    "icon": "✨",
+    "title": "What is the LSP?",
+    "content": "The LSP is the 'L' in SOLID. It states that if a program uses a base class, it should be able to use any of its subclasses without explicitly knowing it, and without altering the correctness of the program. It ensures that inheritance is used correctly to guarantee proper behavior."
+  },
+  {
+    "type": "quote",
+    "icon": "📜",
+    "title": "The Golden Rule (Barbara Liskov, 1987)",
+    "content": "In a computer program, if 'S' is a subtype of 'T', then objects of type 'T' may be replaced with objects of type 'S' (i.e., objects of type 'S' may substitute objects of type 'T') without altering any of the desirable properties of that program (correctness, task performed, etc.)."
+  },
+  {
+    "type": "section",
+    "icon": "🚨",
+    "title": "Classic Violation: Rectangle vs. Square",
+    "content": "A Square is geometrically a Rectangle, but in Object-Oriented Programming, making a Square inherit from Rectangle often breaks LSP. This happens when the subclass (Square) changes the expected behavior (invariants) of the superclass (Rectangle) through method overriding."
+  },
+  {
+    "type": "code_split", 
+    "icon": "🧱",
+    "title": "LSP Violation: The Classes",
+    "subtitle": "Square overrides setters, breaking the contract of Rectangle.",
+    "code1_title": "1. Base Class: Rectangle",
+    "code1": "class Rectangle {\n  constructor(w, h) {\n    this.width = w;\n    this.height = h;\n  }\n  setWidth(v) { this.width = v; }\n  setHeight(v) { this.height = v; }\n  getArea() { return this.width * this.height; }\n}\n\n// Contract: setWidth only changes width.",
+    "code2_title": "2. Subclass: Square (Violation)",
+    "code2": "class Square extends Rectangle {\n  constructor(side) {\n    super(side, side);\n  }\n  // VIOLATION: Unexpected Side Effect\n  setWidth(v) {\n    this.width = v;\n    this.height = v; // Also changes height!\n  }\n  setHeight(v) {\n    this.width = v;\n    this.height = v;\n  }\n}"
+  },
+  {
+    "type": "code",
+    "icon": "❌",
+    "title": "LSP Violation: The Test Failure",
+    "subtitle": "Client code designed for Rectangle fails when given a Square.",
+    "code": "/* Client function expects width and height to be independent */\nfunction testArea(rect) {\n  rect.setWidth(5);\n  rect.setHeight(10);\n  \n  // When given a Square, this breaks the invariant\n  console.log(`Expected Area: 50`);\n  console.log(`Received Area: ${rect.getArea()}`);\n}\n\nlet r = new Rectangle(2, 2);\nlet c = new Square(2);\n\ntestArea(r); // Output: 50 (Correct)\ntestArea(c); // Output: 100 (INCORRECT!)\n"
+  },
+  {
+    "type": "bullets",
+    "icon": "✅",
+    "title": "Rules to Follow (Design by Contract)",
+    "subtitle": "Subclasses must maintain the contract established by the superclass.",
+    "points": [
+      "Preconditions cannot be stronger in the subclass.",
+      "Postconditions cannot be weaker in the subclass.",
+      "Invariants (conditions that must always be true, like 'width == height' in Square) must be preserved.",
+      "Exceptions thrown by the subclass must be the same or subtypes of exceptions thrown by the superclass."
+    ]
+  },
+  {
+    "type": "text",
+    "icon": "💡",
+    "title": "The Correct Approach to the Geometry Problem",
+    "subtitle": "The 'is-a' relationship should be about behavior, not just geometry.",
+    "content": "The solution is to use an Abstraction (like a `Shape` or `Polygon`) that does not expose setters for `width` and `height` independently, but instead relies on constructors or factory methods. This avoids creating the unexpected side-effects that break the client code, thus preserving LSP. Inheritance should model *behavioral* subtyping."
+  },
+  {
+    "type": "final",
+    "icon": "🚀",
+    "title": "Key Takeaways",
+    "points": [
+      "LSP is critical for **robust** and **extensible** code.",
+      "Violating LSP often leads to violating the **Open/Closed Principle (OCP)**.",
+      "A subclass must be a **100% valid, invisible replacement** for its superclass.",
+      "Focus on **behavioral subtyping** rather than conceptual inheritance."
+    ]
+  }
+]
